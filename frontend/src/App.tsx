@@ -69,7 +69,7 @@ const HomePage: React.FC = () => {
         throw new Error("The planning service is unavailable.");
       setData(await dataResponse.json());
       setSchedule((await scheduleResponse.json()).optimized_schedule);
-      await loadConditions();
+      void loadConditions();
     } catch (requestError) {
       setError(
         requestError instanceof Error
