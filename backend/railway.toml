@@ -1,0 +1,6 @@
+[build]
+builder = "DOCKERFILE"
+
+[deploy]
+healthcheckPath = "/maintenance-data"
+restartPolicyType = "ON_FAILURE"
