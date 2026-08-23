@@ -44,14 +44,23 @@ def optimize_schedule(tasks: List[Dict[str, Any]], corridor_availability: Any) -
         capacity = corridor_availability.get('available_blocks', len(tasks))
         return tasks[:capacity]
     windows = {window.get('corridor', window.get('id')): window for window in corridor_availability}
+    cursors = {}
     scheduled: List[Dict[str, Any]] = []
-    for task in sorted(tasks, key=lambda item: item.get('criticality', 0), reverse=True):
-        window = windows.get(task.get('corridor'))
+    ranked_tasks = sorted(tasks, key=lambda item: (item.get('criticality', 0) * 2 + item.get('urgency', 0)), reverse=True)
+    for task in ranked_tasks:
+        corridor = task.get('corridor')
+        window = windows.get(corridor)
         if not window:
             continue
-        start = datetime.fromisoformat(window['available_from']) if 'available_from' in window else datetime.fromisoformat(window['start_time'])
+        window_start = datetime.fromisoformat(window.get('available_from') or window['start_time'])
+        window_end = datetime.fromisoformat(window.get('available_until') or window['end_time'])
+        start = max(window_start, cursors.get(corridor, window_start))
         duration = timedelta(hours=float(task.get('duration', 1)))
-        scheduled.append({'task_id': task.get('task_id', task.get('id')), 'start_time': start.isoformat(), 'end_time': (start + duration).isoformat(), 'corridor': task.get('corridor')})
+        if duration <= timedelta(0) or start + duration > window_end:
+            continue
+        end = start + duration
+        scheduled.append({'task_id': task.get('task_id', task.get('id')), 'start_time': start.isoformat(), 'end_time': end.isoformat(), 'corridor': corridor})
+        cursors[corridor] = end
     return scheduled
 
 
