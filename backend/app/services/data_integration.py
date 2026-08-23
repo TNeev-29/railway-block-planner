@@ -51,8 +51,8 @@ def sample_maintenance_data() -> Dict[str, Any]:
             {'id': 'M-219', 'description': 'Track geometry survey', 'criticality': 4, 'urgency': 2, 'duration': 3, 'corridor': 'West Loop', 'status': 'Scheduled'},
         ],
         'corridors': [
-            {'id': 'North Line', 'available_from': '2026-08-24T08:00:00', 'available_until': '2026-08-24T18:00:00'},
-            {'id': 'East Junction', 'available_from': '2026-08-24T09:00:00', 'available_until': '2026-08-24T16:00:00'},
-            {'id': 'West Loop', 'available_from': '2026-08-24T08:00:00', 'available_until': '2026-08-24T20:00:00'},
+            {'id': 'North Line', 'latitude': 51.5074, 'longitude': -0.1278, 'available_from': '2026-08-24T08:00:00', 'available_until': '2026-08-24T18:00:00'},
+            {'id': 'East Junction', 'latitude': 52.4862, 'longitude': -1.8904, 'available_from': '2026-08-24T09:00:00', 'available_until': '2026-08-24T16:00:00'},
+            {'id': 'West Loop', 'latitude': 53.4808, 'longitude': -2.2426, 'available_from': '2026-08-24T08:00:00', 'available_until': '2026-08-24T20:00:00'},
         ],
     }

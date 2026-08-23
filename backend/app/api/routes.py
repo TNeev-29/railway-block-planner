@@ -4,6 +4,7 @@ from app.services.data_integration import sample_maintenance_data
 from app.services.prioritization import prioritize_tasks
 from app.services.block_optimization import optimize_schedule
 from app.services.submissions import list_submissions, save_submission
+from app.services.global_conditions import fetch_global_conditions
 router = APIRouter()
 
 
@@ -23,6 +24,11 @@ class FeedbackSubmission(BaseModel):
 @router.get("/maintenance-data")
 async def get_maintenance_data():
     return sample_maintenance_data()
+
+
+@router.get("/network-conditions")
+async def get_network_conditions():
+    return fetch_global_conditions(sample_maintenance_data()["corridors"])
 
 @router.post("/prioritize-tasks")
 async def prioritize_maintenance_tasks():

@@ -349,6 +349,57 @@ button {
     12px Arial,
     sans-serif;
 }
+.conditions-panel {
+  margin-top: 32px;
+  background: white;
+  border: 1px solid var(--line);
+}
+.conditions-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+.condition {
+  min-height: 135px;
+  padding: 20px 24px;
+  border-right: 1px solid var(--line);
+}
+.condition:last-child {
+  border-right: 0;
+}
+.condition strong,
+.condition span,
+.condition small {
+  display: block;
+}
+.condition strong {
+  font-size: 16px;
+  font-weight: 400;
+}
+.condition span {
+  margin: 7px 0 12px;
+  color: var(--muted);
+  font:
+    11px Arial,
+    sans-serif;
+}
+.condition b {
+  font-size: 25px;
+  font-weight: 400;
+}
+.condition div small {
+  display: inline;
+  color: var(--muted);
+  font:
+    11px Arial,
+    sans-serif;
+}
+.condition > small {
+  margin-top: 12px;
+  color: var(--muted);
+  font:
+    10px Arial,
+    sans-serif;
+}
 .feedback-section {
   display: grid;
   grid-template-columns: 0.7fr 1.3fr;
@@ -412,6 +463,16 @@ button {
   }
   .content-grid {
     grid-template-columns: 1fr;
+  }
+  .conditions-grid {
+    grid-template-columns: 1fr;
+  }
+  .condition {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .condition:last-child {
+    border-bottom: 0;
   }
   .feedback-section {
     grid-template-columns: 1fr;

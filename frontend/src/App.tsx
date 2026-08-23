@@ -17,6 +17,16 @@ type PlanningData = {
   corridors: { id: string; available_from: string; available_until: string }[];
 };
 
+type NetworkCondition = {
+  corridor: string;
+  observed_at: string;
+  temperature_c: number | null;
+  wind_kmh: number | null;
+  precipitation_mm: number | null;
+  summary: string;
+  source: string;
+};
+
 type Schedule = {
   task_id: string;
   start_time: string;
@@ -29,6 +39,8 @@ const API_URL = process.env.REACT_APP_API_URL || "http://localhost:8000";
 const HomePage: React.FC = () => {
   const [data, setData] = React.useState<PlanningData | null>(null);
   const [schedule, setSchedule] = React.useState<Schedule[]>([]);
+  const [conditions, setConditions] = React.useState<NetworkCondition[]>([]);
+  const [conditionsRefreshedAt, setConditionsRefreshedAt] = React.useState("");
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState("");
   const [submitted, setSubmitted] = React.useState("");
@@ -57,6 +69,7 @@ const HomePage: React.FC = () => {
         throw new Error("The planning service is unavailable.");
       setData(await dataResponse.json());
       setSchedule((await scheduleResponse.json()).optimized_schedule);
+      await loadConditions();
     } catch (requestError) {
       setError(
         requestError instanceof Error
@@ -68,8 +81,22 @@ const HomePage: React.FC = () => {
     }
   };
 
+  const loadConditions = async () => {
+    try {
+      const response = await fetch(`${API_URL}/network-conditions`);
+      if (!response.ok) return;
+      const result = await response.json();
+      setConditions(result.conditions);
+      setConditionsRefreshedAt(result.refreshed_at);
+    } catch {
+      // Planning remains usable when the public weather service is unavailable.
+    }
+  };
+
   React.useEffect(() => {
     loadPlanning();
+    const refreshTimer = window.setInterval(loadConditions, 15 * 60 * 1000);
+    return () => window.clearInterval(refreshTimer);
   }, []);
 
   const tasks = data ? [...data.defects, ...data.overdue_tasks] : [];
@@ -261,6 +288,47 @@ const HomePage: React.FC = () => {
             <span>Planned blocks</span>
             <b>{schedule.length}</b>
             <small>optimized for today</small>
+          </div>
+        </section>
+        <section className="conditions-panel">
+          <div className="panel-heading">
+            <div>
+              <span className="eyebrow">Global conditions</span>
+              <h2>Corridor weather</h2>
+            </div>
+            <span className="count">
+              {conditionsRefreshedAt
+                ? `Updated ${new Date(conditionsRefreshedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} UTC`
+                : "Updating"}
+            </span>
+          </div>
+          <div className="conditions-grid">
+            {conditions.map((condition) => (
+              <div className="condition" key={condition.corridor}>
+                <strong>{condition.corridor}</strong>
+                <span>{condition.summary}</span>
+                <div>
+                  <b>
+                    {condition.temperature_c === null
+                      ? "--"
+                      : `${condition.temperature_c}°C`}
+                  </b>
+                  <small>
+                    {" "}
+                    · wind{" "}
+                    {condition.wind_kmh === null
+                      ? "--"
+                      : `${condition.wind_kmh} km/h`}
+                  </small>
+                </div>
+                <small>
+                  {condition.precipitation_mm === null
+                    ? "No live reading"
+                    : `${condition.precipitation_mm} mm precipitation`}{" "}
+                  · {condition.source}
+                </small>
+              </div>
+            ))}
           </div>
         </section>
         {loading ? (
